@@ -1,0 +1,47 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-ecommerce
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: "Saraschandra@123"
+      MYSQL_DATABASE: root          
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - app-network
+
+  backend:
+    build:
+      context: ./rwdy_backend/ecommerceBackend
+      dockerfile: Dockerfile
+    container_name: rwdy-backend
+    depends_on:
+      - mysql
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql-ecommerce:3306/rwdy"
+      SPRING_DATASOURCE_USERNAME: "root"
+      SPRING_DATASOURCE_PASSWORD: "Saraschandra@123"
+    ports:
+      - "5002:8080"
+    networks:
+      - app-network
+
+  frontend:
+    build:
+      context: ./rwdy_cicd/ecommerce-frontend
+      dockerfile: Dockerfile
+    container_name: rwdy-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5001:8080"
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mysql_data:

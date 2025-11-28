@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-deployment
+  namespace: ecommerce
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: saraschandra09/ecommerce-frontend:v1
+          ports:
+            - containerPort: 8080
+          env:
+            # Example: if your frontend needs API base URL
+            - name: VITE_API_URL
+              value: "http://backend-service.ecommerce.svc.cluster.local:8080"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+  namespace: ecommerce
+spec:
+  selector:
+    app: frontend
+  ports:
+    - port: 80        # Service port inside cluster
+      targetPort: 8080
+      nodePort: 30085 # NodePort on your machine
+  type: NodePort

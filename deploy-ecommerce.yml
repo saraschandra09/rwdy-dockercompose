@@ -1,0 +1,41 @@
+---
+- name: Deploy Ecommerce app to Kubernetes
+  hosts: local
+  gather_facts: false
+
+  vars:
+    kube_namespace: ecommerce
+    frontend_manifest: "{{ playbook_dir }}/frontend.yaml"
+    backend_manifest: "{{ playbook_dir }}/backend.yaml"
+    frontend_image: "saraschandra09/ecommerce-frontend:v1"
+    backend_image:  "saraschandra09/ecommerce-backend:v1"
+
+  collections:
+    - kubernetes.core
+
+  tasks:
+    - name: Ensure namespace exists
+      k8s:
+        api_version: v1
+        kind: Namespace
+        name: "{{ kube_namespace }}"
+        state: present
+
+    - name: Deploy / update backend
+      k8s:
+        state: present
+        namespace: "{{ kube_namespace }}"
+        src: "{{ backend_manifest }}"
+      vars:
+        # optional: override image via env or extra-vars if your yaml uses it
+        backend_image_var: "{{ backend_image }}"
+
+    - name: Deploy / update frontend
+      k8s:
+        state: present
+        namespace: "{{ kube_namespace }}"
+        src: "{{ frontend_manifest }}"
+      vars:
+        frontend_image_var: "{{ frontend_image }}"
+
+   
